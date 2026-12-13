@@ -2256,6 +2256,13 @@ app.get('/app-ads.txt', (_req, res) => {
   res.send('google.com, pub-2780806346630674, DIRECT, f08c47fec0942fa0\n');
 });
 
+// (owner, 13.12.2026) Google should know one site only, batumionline.com: the web pages of batumionline.app
+// tell search engines not to index them. The app's data (/api, /uploads) and every visitor are untouched.
+app.use((req, res, next) => {
+  if (/batumionline\.app$/i.test(req.hostname || '') && !req.path.startsWith('/api/') && !req.path.startsWith('/uploads/')) res.set('X-Robots-Tag', 'noindex, follow');
+  next();
+});
+
 if (fs.existsSync(WEB_DIST)) {
   app.use(express.static(WEB_DIST, {
     setHeaders: (res, filePath) => {
